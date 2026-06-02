@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<div class="container section">
+  <div class="page-title">Checkout</div>
+  <div class="page-subtitle">Review your order and confirm</div>
+
+  <div class="checkout-layout">
+    <div class="checkout-card">
+      <h3>Order Items</h3>
+      <table class="table" style="margin:-8px">
+        <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Subtotal</th></tr></thead>
+        <tbody>
+        {% for item in items %}
+        <tr>
+          <td>Item #{{ item.product_id }}</td>
+          <td>{{ item.quantity }}</td>
+          <td>Rs. {{ "%.0f"|format(item.price) }}</td>
+          <td><strong>Rs. {{ "%.0f"|format(item.quantity * item.price) }}</strong></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="checkout-card">
+      <h3>Order Summary</h3>
+      <div class="summary-row"><span>Subtotal</span><span>Rs. {{ "%.0f"|format(total) }}</span></div>
+      <div class="summary-row"><span>Shipping</span><span>{% if total >= 2000 %}Free 🎉{% else %}Rs. 200{% endif %}</span></div>
+      <div class="summary-total">
+        <span>Total</span>
+        <span>Rs. {{ "%.0f"|format(total + (0 if total >= 2000 else 200)) }}</span>
+      </div>
+      <form method="POST">
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">
+          ✓ Place Order
+        </button>
+      </form>
+      <a href="{{ url_for('cart.view_cart') }}" class="btn btn-outline" style="width:100%;justify-content:center;margin-top:10px">← Edit Cart</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

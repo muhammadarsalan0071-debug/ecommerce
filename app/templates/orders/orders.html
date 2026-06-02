@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}My Orders{% endblock %}
+{% block content %}
+<div class="container section">
+  <div class="page-title">My Orders</div>
+  <div class="page-subtitle">Track and manage your purchases</div>
+
+  {% if orders %}
+  <div class="table-card">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Order #</th>
+          <th>Date</th>
+          <th>Total</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for order in orders %}
+      <tr>
+        <td><strong>#{{ order.id }}</strong></td>
+        <td>{{ order.created_at.strftime('%d %b %Y') if order.created_at else '—' }}</td>
+        <td><strong>Rs. {{ "%.0f"|format(order.total) }}</strong></td>
+        <td><span class="badge badge-{{ order.status }}">{{ order.status|capitalize }}</span></td>
+        <td><a href="{{ url_for('orders.order_detail', id=order.id) }}" class="btn btn-primary btn-sm">View Details</a></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📦</div>
+    <h3>No orders yet</h3>
+    <p>You haven't placed any orders. Start shopping!</p>
+    <a href="{{ url_for('products.index') }}" class="btn btn-primary">Shop Now</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

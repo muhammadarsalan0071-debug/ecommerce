@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Contact Messages{% endblock %}
+{% block content %}
+<div class="container section">
+  <div class="admin-header">
+    <div>
+      <div class="page-title">Contact Messages</div>
+      <div class="page-subtitle">{{ messages|length }} message{{ 's' if messages|length != 1 }}</div>
+    </div>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">← Dashboard</a>
+  </div>
+  <div class="table-card">
+    <table class="table">
+      <thead><tr><th>Name</th><th>Email</th><th>Subject</th><th>Message</th><th>Date</th></tr></thead>
+      <tbody>
+      {% for m in messages %}
+      <tr>
+        <td><strong>{{ m.name }}</strong></td>
+        <td>{{ m.email }}</td>
+        <td>{{ m.subject or '—' }}</td>
+        <td style="max-width:300px;color:var(--text-muted);font-size:0.85rem">{{ m.message[:120] }}{% if m.message|length > 120 %}…{% endif %}</td>
+        <td style="white-space:nowrap;font-size:0.82rem">{{ m.created_at.strftime('%d %b %Y') if m.created_at else '—' }}</td>
+      </tr>
+      {% endfor %}
+      {% if not messages %}
+      <tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text-muted)">No messages yet.</td></tr>
+      {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

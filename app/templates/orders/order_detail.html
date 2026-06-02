@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Order #{{ order.id }}{% endblock %}
+{% block content %}
+<div class="container section">
+  <div class="page-title">Order #{{ order.id }}</div>
+  <div class="page-subtitle">
+    Placed on {{ order.created_at.strftime('%d %B %Y') if order.created_at else '—' }}
+    &nbsp;•&nbsp; Status: <span class="badge badge-{{ order.status }}">{{ order.status|capitalize }}</span>
+  </div>
+
+  <div class="table-card" style="margin-bottom:24px">
+    <table class="table">
+      <thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr></thead>
+      <tbody>
+      {% for item in items %}
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:12px">
+            <img src="{{ item.image_url or 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=80' }}" class="cart-img" alt="">
+            {{ item.name }}
+          </div>
+        </td>
+        <td>{{ item.quantity }}</td>
+        <td>Rs. {{ "%.0f"|format(item.unit_price) }}</td>
+        <td><strong>Rs. {{ "%.0f"|format(item.quantity * item.unit_price) }}</strong></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div style="text-align:right;margin-bottom:24px;font-size:1.1rem">
+    <strong>Order Total: Rs. {{ "%.0f"|format(order.total) }}</strong>
+  </div>
+
+  <a href="{{ url_for('orders.orders') }}" class="btn btn-outline">← Back to Orders</a>
+</div>
+{% endblock %}

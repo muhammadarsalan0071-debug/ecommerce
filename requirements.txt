@@ -1,0 +1,8 @@
+flask
+pymysql
+bcrypt
+flask-mail
+flask-login
+python-dotenv
+cloudinary
+stripe

@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<div class="container product-detail-page">
+
+  <!-- Breadcrumb -->
+  <nav class="breadcrumb">
+    <a href="{{ url_for('products.index') }}">Home</a>
+    <span>›</span>
+    <a href="{{ url_for('products.index') }}">Shop</a>
+    <span>›</span>
+    {% if product.category %}
+    <a href="{{ url_for('products.search') }}?q={{ product.category }}">{{ product.category }}</a>
+    <span>›</span>
+    {% endif %}
+    <span>{{ product.name }}</span>
+  </nav>
+
+  <!-- Main product section -->
+  <div class="product-detail-grid">
+
+    <!-- IMAGE GALLERY -->
+    <div class="product-gallery">
+      <!-- Main image -->
+      <div class="gallery-main">
+        <img id="main-img"
+             src="{{ images[0].image_url if images else (product.image_url or 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700') }}"
+             alt="{{ product.name }}">
+        {% if in_wishlist is defined %}
+        <form method="POST" action="{{ url_for('products.toggle_wishlist', product_id=product.id) }}" class="wishlist-fab-form">
+          <button type="submit" class="wishlist-fab {{ 'active' if in_wishlist }}" title="{{ 'Remove from wishlist' if in_wishlist else 'Add to wishlist' }}">
+            {{ '♥' if in_wishlist else '♡' }}
+          </button>
+        </form>
+        {% endif %}
+      </div>
+      <!-- Thumbnails -->
+      {% if images|length > 1 %}
+      <div class="gallery-thumbs">
+        {% for img in images %}
+        <img src="{{ img.image_url }}" alt="View {{ loop.index }}"
+             class="thumb {{ 'active' if loop.first }}"
+             onclick="switchImage(this, '{{ img.image_url }}')">
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- PRODUCT INFO -->
+    <div class="product-detail-info">
+      <div class="category-tag">{{ product.category or 'General' }}</div>
+      <h1>{{ product.name }}</h1>
+
+      <!-- Star rating summary -->
+      <div class="rating-row">
+        <div class="stars">
+          {% set avg = product.avg_rating|float %}
+          {% for i in range(1,6) %}
+            {% if i <= avg %}<span class="star full">★</span>
+            {% elif i - 0.5 <= avg %}<span class="star half">★</span>
+            {% else %}<span class="star empty">★</span>{% endif %}
+          {% endfor %}
+        </div>
+        <span class="rating-num">{{ "%.1f"|format(avg) }}</span>
+        <a href="#reviews" class="rating-count">({{ product.review_count }} review{{ 's' if product.review_count != 1 }})</a>
+      </div>
+
+      <div class="product-detail-price">
+        Rs. {{ "%.0f"|format(product.price) }}
+        <span class="price-tag-note">incl. all taxes</span>
+      </div>
+
+      <p class="product-detail-desc">{{ product.description or 'Premium quality product, carefully selected for our customers.' }}</p>
+
+      <!-- Stock indicator -->
+      <div class="stock-indicator">
+        {% if product.stock > 10 %}
+          <span class="stock-dot green"></span> In Stock ({{ product.stock }} available)
+        {% elif product.stock > 0 %}
+          <span class="stock-dot amber"></span> Only {{ product.stock }} left — order soon!
+        {% else %}
+          <span class="stock-dot red"></span> Out of Stock
+        {% endif %}
+      </div>
+
+      <!-- Delivery info -->
+      <div class="delivery-info">
+        <div class="delivery-row"><span class="dicon">🚚</span><div><strong>Free Delivery</strong><br><small>On orders above Rs. 2,000</small></div></div>
+        <div class="delivery-row"><span class="dicon">↩️</span><div><strong>Easy Returns</strong><br><small>7-day return policy</small></div></div>
+        <div class="delivery-row"><span class="dicon">🔒</span><div><strong>Secure Payment</strong><br><small>100% safe checkout</small></div></div>
+      </div>
+
+      <!-- Add to cart -->
+      {% if product.stock > 0 %}
+        {% if session.get('user_id') %}
+        <form method="POST" action="{{ url_for('cart.add_to_cart') }}" class="add-cart-form">
+          <input type="hidden" name="product_id" value="{{ product.id }}">
+          <div class="qty-row">
+            <label>Quantity</label>
+            <div class="qty-control">
+              <button type="button" onclick="changeQty(-1)">−</button>
+              <input type="number" name="quantity" id="qty-input" value="1" min="1" max="{{ product.stock }}" class="qty-input">
+              <button type="button" onclick="changeQty(1)">+</button>
+            </div>
+          </div>
+          <div class="product-detail-actions">
+            <button type="submit" class="btn btn-primary btn-lg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              Add to Cart
+            </button>
+            <a href="{{ url_for('cart.checkout') }}" class="btn btn-gold btn-lg">Buy Now</a>
+          </div>
+        </form>
+        {% else %}
+        <div class="product-detail-actions" style="margin-top:24px">
+          <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg">Login to Purchase</a>
+          <a href="{{ url_for('auth.signup') }}" class="btn btn-outline btn-lg">Create Account</a>
+        </div>
+        {% endif %}
+      {% else %}
+        <button class="btn btn-primary btn-lg" disabled style="opacity:0.5;cursor:not-allowed;margin-top:24px">Out of Stock</button>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- REVIEWS SECTION -->
+  <div class="reviews-section" id="reviews">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Customer <span>Reviews</span></div>
+        <div class="section-sub">{{ product.review_count }} verified review{{ 's' if product.review_count != 1 }}</div>
+      </div>
+      {% if product.review_count > 0 %}
+      <div class="rating-big">
+        <span class="rating-big-num">{{ "%.1f"|format(product.avg_rating|float) }}</span>
+        <div class="stars">{% for i in range(1,6) %}<span class="star {{ 'full' if i <= product.avg_rating|float else 'empty' }}">★</span>{% endfor %}</div>
+        <small>out of 5</small>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Write a review -->
+    {% if session.get('user_id') and not user_reviewed %}
+    <div class="review-form-card">
+      <h3>Write a Review</h3>
+      <form method="POST" action="{{ url_for('products.submit_review', id=product.id) }}">
+        <div class="star-picker">
+          <label>Your Rating</label>
+          <div class="star-inputs">
+            {% for i in range(5,0,-1) %}
+            <input type="radio" name="rating" id="star{{ i }}" value="{{ i }}" {{ 'required' if loop.last }}>
+            <label for="star{{ i }}" class="star-label">★</label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:16px">
+          <label>Your Review</label>
+          <textarea name="comment" placeholder="Share your experience with this product..." rows="4"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit Review</button>
+      </form>
+    </div>
+    {% elif session.get('user_id') and user_reviewed %}
+    <div class="alert alert-info" style="margin-bottom:24px">✓ You have already reviewed this product.</div>
+    {% else %}
+    <div class="review-login-prompt">
+      <a href="{{ url_for('auth.login') }}" class="btn btn-outline">Login to write a review</a>
+    </div>
+    {% endif %}
+
+    <!-- Review list -->
+    {% if reviews %}
+    <div class="review-list">
+      {% for review in reviews %}
+      <div class="review-card">
+        <div class="review-header">
+          <div class="reviewer-avatar">{{ review.user_name[0].upper() }}</div>
+          <div class="reviewer-info">
+            <strong>{{ review.user_name }}</strong>
+            <div class="review-date">{{ review.created_at.strftime('%d %B %Y') if review.created_at else '' }}</div>
+          </div>
+          <div class="review-stars">
+            {% for i in range(1,6) %}
+            <span class="star {{ 'full' if i <= review.rating else 'empty' }}">★</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% if review.comment %}
+        <p class="review-comment">{{ review.comment }}</p>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:40px">
+      <div class="empty-icon">💬</div>
+      <h3>No reviews yet</h3>
+      <p>Be the first to review this product!</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- RELATED PRODUCTS -->
+  {% if related %}
+  <div class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">You Might <span>Also Like</span></div>
+        <div class="section-sub">More from the same category</div>
+      </div>
+    </div>
+    <div class="product-grid">
+      {% for p in related %}
+      <div class="product-card">
+        <div class="product-card-img">
+          <img src="{{ p.image_url or 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400' }}" alt="{{ p.name }}">
+        </div>
+        <div class="product-info">
+          <div class="product-category">{{ p.category or 'General' }}</div>
+          <h3>{{ p.name }}</h3>
+          <div class="mini-stars">
+            {% for i in range(1,6) %}<span class="star {{ 'full' if i <= p.avg_rating|float else 'empty' }}" style="font-size:12px">★</span>{% endfor %}
+          </div>
+          <div class="product-footer">
+            <div class="price"><span class="price-currency">Rs.</span>{{ "%.0f"|format(p.price) }}</div>
+            <a href="{{ url_for('products.detail', id=p.id) }}" class="btn-add" title="View">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+<script>
+function switchImage(thumb, url) {
+  document.getElementById('main-img').src = url;
+  document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+  thumb.classList.add('active');
+}
+function changeQty(delta) {
+  const inp = document.getElementById('qty-input');
+  let v = parseInt(inp.value) + delta;
+  v = Math.max(1, Math.min(parseInt(inp.max), v));
+  inp.value = v;
+}
+</script>
+{% endblock %}

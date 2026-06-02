@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Shop{% endblock %}
+{% block content %}
+
+<!-- Hero (only on main shop page, not search) -->
+{% if not query %}
+<div class="hero">
+  <div class="hero-content">
+    <div class="hero-tag">✦ New Arrivals 2024</div>
+    <h1>Shop the <em>Finest</em><br>Products in Pakistan</h1>
+    <p>Discover curated collections of electronics, fashion, books and more — delivered to your doorstep.</p>
+    <div class="hero-actions">
+      <a href="#products" class="btn btn-gold">Shop Now</a>
+      <a href="{{ url_for('auth.signup') }}" class="btn btn-outline-gold">Join Free</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Category bar -->
+<div class="category-bar">
+  <div class="container">
+    <div class="category-pills">
+      <span class="pill active" onclick="filterProducts('all')">All Products</span>
+      <span class="pill" onclick="filterProducts('electronics')">Electronics</span>
+      <span class="pill" onclick="filterProducts('clothing')">Clothing</span>
+      <span class="pill" onclick="filterProducts('books')">Books</span>
+      <span class="pill" onclick="filterProducts('home')">Home & Kitchen</span>
+    </div>
+  </div>
+</div>
+
+<!-- Products -->
+<div class="container section" id="products">
+  <div class="section-header">
+    <div>
+      <div class="section-title">
+        {% if query %}Search: <span>"{{ query }}"</span>{% else %}Our <span>Collection</span>{% endif %}
+      </div>
+      <div class="section-sub">{{ products|length }} product{{ 's' if products|length != 1 }} found</div>
+    </div>
+    {% if not query %}
+    <a href="{{ url_for('products.index') }}" class="section-link">View all →</a>
+    {% endif %}
+  </div>
+
+  {% if products %}
+  <div class="product-grid">
+    {% for product in products %}
+    <div class="product-card">
+      <div class="product-card-img">
+        <img src="{{ product.image_url or 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400' }}" alt="{{ product.name }}">
+        {% if loop.index <= 3 %}<span class="product-badge">New</span>{% endif %}
+      </div>
+      <div class="product-info">
+        <div class="product-category">{{ product.category or 'General' }}</div>
+        <h3>{{ product.name }}</h3>
+        <div class="product-footer">
+          <div class="price"><span class="price-currency">Rs.</span>{{ "%.0f"|format(product.price) }}</div>
+          <a href="{{ url_for('products.detail', id=product.id) }}" class="btn-add" title="View Product">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">🔍</div>
+    <h3>No products found</h3>
+    <p>Try a different search term or browse all products.</p>
+    <a href="{{ url_for('products.index') }}" class="btn btn-primary">Browse All</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
